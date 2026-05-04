@@ -11,12 +11,14 @@ interface Person {
 interface AppState {
   items: Array<{ name: string; description: string }>;
   loading: boolean;
+  error: string | null;
 }
 
 class App extends Component<object, AppState> {
   state = {
     items: [],
     loading: false,
+    error: null,
   };
 
   componentDidMount() {
@@ -24,7 +26,7 @@ class App extends Component<object, AppState> {
   }
 
   fetchData = async (searchTerm: string) => {
-    this.setState({ loading: true });
+    this.setState({ loading: true, error: null });
 
     try {
       const url = searchTerm 
@@ -32,6 +34,10 @@ class App extends Component<object, AppState> {
         : 'https://swapi.py4e.com/api/people/';
       
       const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
       const data = await response.json();
 
       const items = (data.results as Person[]).map((person) => ({
@@ -39,10 +45,14 @@ class App extends Component<object, AppState> {
         description: `Height: ${person.height}cm`,
       }));
 
-      this.setState({ items, loading: false });
+      this.setState({ items, loading: false, error: null });
     } catch (error) {
       console.error('API error:', error);
-      this.setState({ loading: false });
+      this.setState({
+        error: error instanceof Error ? error.message : 'Failed to load data',
+        loading: false,
+        items: []
+       });
     }
   };
 
@@ -52,11 +62,18 @@ class App extends Component<object, AppState> {
   };
 
   render() {
+    const { items, loading, error } = this.state;
+
     return (
       <div className="app">
         <SearchBar onSearch={this.handleSearch} />
-        {this.state.loading && <p>Loading...</p>}
-        <ResultsList items={this.state.items} />
+        {loading && <p>Loading...</p>}
+        {error && (
+          <div className='error-message'>
+            Error: {error}
+          </div>
+        )}
+        {!loading && !error && <ResultsList items={items} />}
       </div>
     );
   }
