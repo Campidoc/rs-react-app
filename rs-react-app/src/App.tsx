@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import SearchBar from './components/SearchBar';
+import ResultsList from './components/ResultsList';
 import './App.css';
 
 class App extends Component {
@@ -7,9 +8,7 @@ class App extends Component {
     return (
       <div className="app">
         <SearchBar />
-        <div className="results">
-          The results will appear here
-        </div>
+        <ResultsList />
       </div>
     );
   }
