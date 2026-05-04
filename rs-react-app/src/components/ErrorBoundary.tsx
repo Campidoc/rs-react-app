@@ -1,6 +1,7 @@
 import { Component } from 'react';
+import type { ReactNode } from 'react';
 
-class ErrorBoundary extends Component {
+class ErrorBoundary extends Component<{ children: ReactNode }> {
   state = { hasError: false };
 
   static getDerivedStateFromError() {
