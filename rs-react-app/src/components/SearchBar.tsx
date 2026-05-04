@@ -5,15 +5,18 @@ interface SearchBarState {
   inputValue: string;
 }
 
-class SearchBar extends Component {
-  state: SearchBarState = {
+class SearchBar extends Component<{ onSearch: (term: string) => void }, SearchBarState> {
+  state = {
     inputValue: '',
   };
 
+  private lastSearchedTerm = '';
+
   componentDidMount() {
-    const savedSearchTerm = localStorage.getItem('searchTerm');
-    if (savedSearchTerm) {
-      this.setState({ inputValue: savedSearchTerm });
+    const saved = localStorage.getItem('searchTerm');
+    if (saved) {
+      this.setState({ inputValue: saved });
+      this.lastSearchedTerm = saved;
     }
   }
 
@@ -22,8 +25,13 @@ class SearchBar extends Component {
   };
 
   handleSearch = () => {
-    const trimmedTerm = this.state.inputValue.trim();
-    localStorage.setItem('searchTerm', trimmedTerm);
+    const term = this.state.inputValue.trim();
+    
+    if (term === this.lastSearchedTerm) return;
+    
+    this.lastSearchedTerm = term;
+    localStorage.setItem('searchTerm', term);
+    this.props.onSearch(term);
   };
 
   render() {

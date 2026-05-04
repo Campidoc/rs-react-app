@@ -20,14 +20,18 @@ class App extends Component<object, AppState> {
   };
 
   componentDidMount() {
-    this.loadData();
+    this.fetchData('');
   }
 
-  loadData = async () => {
+  fetchData = async (searchTerm: string) => {
     this.setState({ loading: true });
 
     try {
-      const response = await fetch('https://swapi.py4e.com/api/people/');
+      const url = searchTerm 
+        ? `https://swapi.py4e.com/api/people/?search=${searchTerm}`
+        : 'https://swapi.py4e.com/api/people/';
+      
+      const response = await fetch(url);
       const data = await response.json();
 
       const items = (data.results as Person[]).map((person) => ({
@@ -42,10 +46,15 @@ class App extends Component<object, AppState> {
     }
   };
 
+  handleSearch = (searchTerm: string) => {
+    if (!searchTerm.trim()) return;
+    this.fetchData(searchTerm);
+  };
+
   render() {
     return (
       <div className="app">
-        <SearchBar />
+        <SearchBar onSearch={this.handleSearch} />
         {this.state.loading && <p>Loading...</p>}
         <ResultsList items={this.state.items} />
       </div>
