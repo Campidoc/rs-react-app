@@ -12,6 +12,7 @@ interface AppState {
   items: Array<{ name: string; description: string }>;
   loading: boolean;
   error: string | null;
+  shouldCrash: boolean;
 }
 
 class App extends Component<object, AppState> {
@@ -19,6 +20,11 @@ class App extends Component<object, AppState> {
     items: [],
     loading: false,
     error: null,
+    shouldCrash: false,
+  };
+
+  crash = () => {
+    this.setState({ shouldCrash: true });
   };
 
   componentDidMount() {
@@ -29,10 +35,10 @@ class App extends Component<object, AppState> {
     this.setState({ loading: true, error: null });
 
     try {
-      const url = searchTerm 
+      const url = searchTerm
         ? `https://swapi.py4e.com/api/people/?search=${searchTerm}`
         : 'https://swapi.py4e.com/api/people/';
-      
+
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -51,8 +57,8 @@ class App extends Component<object, AppState> {
       this.setState({
         error: error instanceof Error ? error.message : 'Failed to load data',
         loading: false,
-        items: []
-       });
+        items: [],
+      });
     }
   };
 
@@ -62,18 +68,32 @@ class App extends Component<object, AppState> {
   };
 
   render() {
+    if (this.state.shouldCrash) {
+      throw new Error('💥 Test crash!');
+    }
+
     const { items, loading, error } = this.state;
 
     return (
       <div className="app">
         <SearchBar onSearch={this.handleSearch} />
         {loading && <p>Loading...</p>}
-        {error && (
-          <div className='error-message'>
-            Error: {error}
-          </div>
-        )}
+        {error && <div className="error-message">Error: {error}</div>}
         {!loading && !error && <ResultsList items={items} />}
+        <button
+          onClick={this.crash}
+          style={{
+            marginTop: '20px',
+            padding: '10px',
+            backgroundColor: 'red',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          Simulate Error
+        </button>
       </div>
     );
   }
