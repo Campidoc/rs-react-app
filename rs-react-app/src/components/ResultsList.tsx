@@ -4,6 +4,11 @@ import './ResultsList.css';
 class ResultsList extends Component<{ items: Array<{ name: string; description: string }>
 }> {
   render() {
+    const { items } = this.props;
+  
+  if (items.length === 0) {
+    return <div className="results-list">No data ti display </div>;
+  }
     return (
       <div className="results-list">
         {this.props.items.map((item, i) => (
