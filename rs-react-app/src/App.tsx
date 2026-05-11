@@ -69,7 +69,7 @@ class App extends Component<object, AppState> {
 
   render() {
     if (this.state.shouldCrash) {
-      throw new Error('💥 Test crash!');
+      throw new Error('Test crash!');
     }
 
     const { items, loading, error } = this.state;

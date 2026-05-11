@@ -1,15 +1,42 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import App from './App';
 
-describe('App Component', () => {
-  it('renders search input and button', () => {
+const mockFetch = vi.fn();
+
+beforeEach(() => {
+  global.fetch = mockFetch;
+  mockFetch.mockClear();
+});
+
+describe('App', () => {
+  it('renders search input', () => {
+    render(<App />);
+    expect(screen.getByPlaceholderText(/search/i)).toBeInTheDocument();
+  });
+
+  it('displays characters after successful API call', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        results: [{ name: 'Luke', height: '172' }],
+      }),
+    } as Response);
+    
     render(<App />);
     
-    const input = screen.getByPlaceholderText(/search/i);
-    expect(input).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Luke')).toBeInTheDocument();
+    });
+  });
+
+  it('displays error message on API failure', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('Network error'));
     
-    const button = screen.getByRole('button', { name: /search/i });
-    expect(button).toBeInTheDocument();
+    render(<App />);
+    
+    await waitFor(() => {
+      expect(screen.getByText(/error/i)).toBeInTheDocument();
+    });
   });
 });
