@@ -3,6 +3,7 @@ import './SearchBar.css';
 
 interface SearchBarProps {
   onSearch: (term: string) => void;
+  initialValue?: string;
 }
 
 const SearchBar = ({ onSearch }: SearchBarProps) => {

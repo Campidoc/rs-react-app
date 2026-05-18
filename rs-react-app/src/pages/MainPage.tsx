@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import ResultsList from '../components/ResultsList';
 
@@ -13,18 +14,24 @@ interface Item {
 }
 
 const MainPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shouldCrash, setShouldCrash] = useState(false);
 
-  const fetchData = useCallback(async (searchTerm: string) => {
+  const currentPage = Number(searchParams.get('page')) || 1;
+  const searchTerm = searchParams.get('search') || '';
+  const itemsPerPage = 4;
+
+  const fetchData = useCallback(async (term: string, page: number) => {
     setLoading(true);
     setError(null);
 
     try {
-      const url = searchTerm
-        ? `https://swapi.py4e.com/api/people/?search=${searchTerm}`
+      const url = term
+        ? `https://swapi.py4e.com/api/people/?search=${term}`
         : 'https://swapi.py4e.com/api/people/';
 
       const response = await fetch(url);
@@ -34,29 +41,48 @@ const MainPage = () => {
 
       const data = await response.json();
 
-      const fetchedItems = (data.results as Person[]).map((person) => ({
+      const allItems = (data.results as Person[]).map((person) => ({
         name: person.name,
         description: `Height: ${person.height}cm`,
       }));
 
-      setItems(fetchedItems);
-      setLoading(false);
-      setError(null);
+      const startIndex = (page - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const paginatedItems = allItems.slice(startIndex, endIndex);
+
+      setItems(paginatedItems);
     } catch (err) {
       console.error('API error:', err);
       setError(err instanceof Error ? err.message : 'Failed to load data');
-      setLoading(false);
       setItems([]);
+    }  finally {
+      setLoading(false);
     }
-  }, []);
+  }, [itemsPerPage]);
 
   useState(() => {
-    fetchData('');
+    fetchData(searchTerm, currentPage);
   });
 
-  const handleSearch = (searchTerm: string) => {
-    if (!searchTerm.trim()) return;
-    fetchData(searchTerm);
+  const handleSearch = (term: string) => {
+    if (!term.trim()) return;
+    setSearchParams({ 
+      page: '1',
+      search: term 
+    });
+    fetchData(term, 1);
+  };
+  
+  const handlePageChange = (newPage: number) => {
+    if (newPage < 1) return;
+    
+    const params: { page: string; search?: string } = { page: newPage.toString() };
+    if (searchTerm) {
+      params.search = searchTerm;
+    }
+    setSearchParams(params);
+    
+    fetchData(searchTerm, newPage);
   };
 
   const crash = () => {
@@ -67,12 +93,35 @@ const MainPage = () => {
     throw new Error('Test crash!');
   }
 
+  const showPagination = !loading && !error && items.length > 0;
+
   return (
     <div className="app">
-      <SearchBar onSearch={handleSearch} />
+      <SearchBar 
+      onSearch={handleSearch}
+      initialValue={searchTerm} 
+      />
+
       {loading && <p>Loading...</p>}
       {error && <div className="error-message">Error: {error}</div>}
       {!loading && !error && <ResultsList items={items} />}
+      {showPagination && (
+        <div style={{ display: 'flex', gap: '10px', marginTop: '20px', justifyContent: 'center' }}>
+          <button 
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            Previous
+          </button>
+          <span>Page {currentPage}</span>
+          <button 
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={items.length < itemsPerPage}
+          >
+            Next
+          </button>
+        </div>
+      )}
       <button
         onClick={crash}
         style={{
