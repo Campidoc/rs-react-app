@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Outlet } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import ResultsList from '../components/ResultsList';
 
@@ -55,7 +55,7 @@ const MainPage = () => {
       console.error('API error:', err);
       setError(err instanceof Error ? err.message : 'Failed to load data');
       setItems([]);
-    }  finally {
+    } finally {
       setLoading(false);
     }
   }, [itemsPerPage]);
@@ -96,46 +96,45 @@ const MainPage = () => {
   const showPagination = !loading && !error && items.length > 0;
 
   return (
-    <div className="app">
-      <SearchBar 
-      onSearch={handleSearch}
-      initialValue={searchTerm} 
-      />
-
-      {loading && <p>Loading...</p>}
-      {error && <div className="error-message">Error: {error}</div>}
-      {!loading && !error && <ResultsList items={items} />}
-      {showPagination && (
-        <div style={{ display: 'flex', gap: '10px', marginTop: '20px', justifyContent: 'center' }}>
-          <button 
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </button>
-          <span>Page {currentPage}</span>
-          <button 
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={items.length < itemsPerPage}
-          >
-            Next
-          </button>
-        </div>
-      )}
-      <button
-        onClick={crash}
-        style={{
-          marginTop: '20px',
-          padding: '10px',
-          backgroundColor: 'red',
-          color: 'white',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer',
-        }}
-      >
-        Simulate Error
-      </button>
+    <div className="app" style={{ display: 'flex', gap: '20px' }}>
+      <div style={{ flex: 1 }}>
+        <SearchBar onSearch={handleSearch} initialValue={searchTerm} />
+        {loading && <p>Loading...</p>}
+        {error && <div className="error-message">Error: {error}</div>}
+        {!loading && !error && <ResultsList items={items} />}
+        {showPagination && (
+          <div style={{ display: 'flex', gap: '10px', marginTop: '20px', justifyContent: 'center' }}>
+            <button 
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </button>
+            <span>Page {currentPage}</span>
+            <button 
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={items.length < itemsPerPage}
+            >
+              Next
+            </button>
+          </div>
+        )}
+        <button
+          onClick={crash}
+          style={{
+            marginTop: '20px',
+            padding: '10px',
+            backgroundColor: 'red',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          Simulate Error
+        </button>
+      </div>
+      <Outlet />
     </div>
   );
 };
