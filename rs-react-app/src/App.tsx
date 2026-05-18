@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { Routes, Route, Link } from 'react-router-dom';
 import SearchBar from './components/SearchBar';
 import ResultsList from './components/ResultsList';
 import './App.css';
@@ -74,14 +75,14 @@ class App extends Component<object, AppState> {
 
     const { items, loading, error } = this.state;
 
-    return (
-      <div className="app">
+    const MainContent = () => (
+      <>
         <SearchBar onSearch={this.handleSearch} />
         {loading && <p>Loading...</p>}
         {error && <div className="error-message">Error: {error}</div>}
         {!loading && !error && <ResultsList items={items} />}
         <button
-          onClick={this.crash}
+         onClick={this.crash}
           style={{
             marginTop: '20px',
             padding: '10px',
@@ -93,7 +94,39 @@ class App extends Component<object, AppState> {
           }}
         >
           Simulate Error
-        </button>
+          </button>
+      </>
+    );
+
+    const AboutPage = () => (
+      <div>
+        <h1>About Page</h1>
+        <p>Author: Kirill Kravchenko</p>
+        <a href="https://rs.school/courses/reactjs" target="_blank" rel="noopener noreferrer">
+          RS School React Course
+        </a>
+      </div>
+    );
+
+    const NotFoundPage = () => (
+      <div>
+        <h1>404 - Page Not Found</h1>
+        <Link to="/">Go back to home</Link>
+      </div>
+    );
+
+    return (
+      <div className="app">
+        <nav style={{ display: 'flex', gap: '20px', marginBottom: '20px' }}>
+          <Link to="/">Home</Link>
+          <Link to="/about">About</Link>
+        </nav>
+
+        <Routes>
+          <Route path="/" element={<MainContent />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </div>
     );
   }
