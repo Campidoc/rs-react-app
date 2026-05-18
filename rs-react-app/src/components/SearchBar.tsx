@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import './SearchBar.css';
 
 interface SearchBarProps {
@@ -6,13 +7,14 @@ interface SearchBarProps {
   initialValue?: string;
 }
 
-const SearchBar = ({ onSearch }: SearchBarProps) => {
+const SearchBar = ({ onSearch, initialValue = '' }: SearchBarProps) => {
+  const [savedTerm, setSavedTerm] = useLocalStorage('searchTerm', '');
   const [inputValue, setInputValue] = useState(() => {
-    return localStorage.getItem('searchTerm') || '';
+    return initialValue || savedTerm;
   });
   
   const [lastSearchedTerm, setLastSearchedTerm] = useState(() => {
-    return localStorage.getItem('searchTerm') || '';
+    return initialValue || savedTerm;
   });
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -25,7 +27,7 @@ const SearchBar = ({ onSearch }: SearchBarProps) => {
     if (term === lastSearchedTerm) return;
     
     setLastSearchedTerm(term);
-    localStorage.setItem('searchTerm', term);
+    setSavedTerm(term);
     onSearch(term);
   };
 
