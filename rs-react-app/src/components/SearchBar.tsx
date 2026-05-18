@@ -1,52 +1,44 @@
-import { Component } from 'react';
+import { useState } from 'react';
 import './SearchBar.css';
 
-interface SearchBarState {
-  inputValue: string;
+interface SearchBarProps {
+  onSearch: (term: string) => void;
 }
 
-class SearchBar extends Component<{ onSearch: (term: string) => void }, SearchBarState> {
-  state = {
-    inputValue: '',
+const SearchBar = ({ onSearch }: SearchBarProps) => {
+  const [inputValue, setInputValue] = useState(() => {
+    return localStorage.getItem('searchTerm') || '';
+  });
+  
+  const [lastSearchedTerm, setLastSearchedTerm] = useState(() => {
+    return localStorage.getItem('searchTerm') || '';
+  });
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(event.target.value);
   };
 
-  private lastSearchedTerm = '';
-
-  componentDidMount() {
-    const saved = localStorage.getItem('searchTerm');
-    if (saved) {
-      this.setState({ inputValue: saved });
-      this.lastSearchedTerm = saved;
-    }
-  }
-
-  handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    this.setState({ inputValue: event.target.value });
-  };
-
-  handleSearch = () => {
-    const term = this.state.inputValue.trim();
+  const handleSearch = () => {
+    const term = inputValue.trim();
     
-    if (term === this.lastSearchedTerm) return;
+    if (term === lastSearchedTerm) return;
     
-    this.lastSearchedTerm = term;
+    setLastSearchedTerm(term);
     localStorage.setItem('searchTerm', term);
-    this.props.onSearch(term);
+    onSearch(term);
   };
 
-  render() {
-    return (
-      <div className="search-container">
-        <input
-          type="text"
-          value={this.state.inputValue}
-          onChange={this.handleInputChange}
-          placeholder="Search..."
-        />
-        <button onClick={this.handleSearch}>Search</button>
-      </div>
-    );
-  }
-}
+  return (
+    <div className="search-container">
+      <input
+        type="text"
+        value={inputValue}
+        onChange={handleInputChange}
+        placeholder="Search..."
+      />
+      <button onClick={handleSearch}>Search</button>
+    </div>
+  );
+};
 
 export default SearchBar;
