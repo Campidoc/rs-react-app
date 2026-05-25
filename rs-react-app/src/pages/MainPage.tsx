@@ -2,13 +2,16 @@ import { useState, useCallback } from 'react';
 import { useSearchParams, Outlet } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import ResultsList from '../components/ResultsList';
+import Flyout from '../components/Flyout';
 
 interface Person {
   name: string;
   height: string;
+  url: string;
 }
 
 interface Item {
+  id: number;
   name: string;
   description: string;
 }
@@ -41,14 +44,20 @@ const MainPage = () => {
 
       const data = await response.json();
 
-      const allItems = (data.results as Person[]).map((person) => ({
+      const allItems = (data.results as Person[]).map((person) => {
+      const urlParts = person.url.split('/');
+      const id = parseInt(urlParts[urlParts.length - 2]);
+      
+      return {
+        id,
         name: person.name,
         description: `Height: ${person.height}cm`,
-      }));
+      };
+    });
 
-      const startIndex = (page - 1) * itemsPerPage;
-      const endIndex = startIndex + itemsPerPage;
-      const paginatedItems = allItems.slice(startIndex, endIndex);
+    const startIndex = (page - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedItems = allItems.slice(startIndex, endIndex);
 
       setItems(paginatedItems);
     } catch (err) {
@@ -119,6 +128,7 @@ const MainPage = () => {
             </button>
           </div>
         )}
+        <Flyout items={items} />
         <button
           onClick={crash}
           style={{
