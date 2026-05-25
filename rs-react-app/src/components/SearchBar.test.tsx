@@ -1,6 +1,11 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import { BrowserRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import SearchBar from './SearchBar';
+
+const renderWithRouter = (ui: React.ReactElement) => {
+  return render(<BrowserRouter>{ui}</BrowserRouter>);
+};
 
 beforeEach(() => {
   let store: Record<string, string> = {};
@@ -23,13 +28,13 @@ beforeEach(() => {
 
 describe('SearchBar', () => {
   it('renders input and button', () => {
-    render(<SearchBar onSearch={() => {}} />);
+    renderWithRouter(<SearchBar onSearch={() => {}} />);
     expect(screen.getByPlaceholderText(/search/i)).toBeInTheDocument();
     expect(screen.getByRole('button')).toBeInTheDocument();
   });
 
   it('updates input when user types', () => {
-    render(<SearchBar onSearch={() => {}} />);
+    renderWithRouter(<SearchBar onSearch={() => {}} />);
     const input = screen.getByPlaceholderText(/search/i);
     
     fireEvent.change(input, { target: { value: 'Luke' } });
@@ -38,7 +43,7 @@ describe('SearchBar', () => {
 
   it('calls onSearch with trimmed value on button click', () => {
     const mockOnSearch = vi.fn();
-    render(<SearchBar onSearch={mockOnSearch} />);
+    renderWithRouter(<SearchBar onSearch={mockOnSearch} />);
     
     const input = screen.getByPlaceholderText(/search/i);
     fireEvent.change(input, { target: { value: '  Leia  ' } });
@@ -49,7 +54,7 @@ describe('SearchBar', () => {
 
   it('saves search term to localStorage when search button is clicked', () => {
     const mockOnSearch = vi.fn();
-    render(<SearchBar onSearch={mockOnSearch} />);
+    renderWithRouter(<SearchBar onSearch={mockOnSearch} />);
     
     const input = screen.getByPlaceholderText(/search/i);
     fireEvent.change(input, { target: { value: 'Yoda' } });
@@ -61,7 +66,7 @@ describe('SearchBar', () => {
   it('loads saved search term from localStorage on mount', () => {
     localStorage.setItem('searchTerm', 'R2-D2');
     
-    render(<SearchBar onSearch={() => {}} />);
+    renderWithRouter(<SearchBar onSearch={() => {}} />);
     const input = screen.getByPlaceholderText(/search/i);
     
     expect(input).toHaveValue('R2-D2');

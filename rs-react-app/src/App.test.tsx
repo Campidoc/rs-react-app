@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { BrowserRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import App from './App';
 
@@ -9,9 +10,13 @@ beforeEach(() => {
   mockFetch.mockClear();
 });
 
+const renderWithRouter = (ui: React.ReactElement) => {
+  return render(<BrowserRouter>{ui}</BrowserRouter>);
+};
+
 describe('App', () => {
   it('renders search input', () => {
-    render(<App />);
+    renderWithRouter(<App />);
     expect(screen.getByPlaceholderText(/search/i)).toBeInTheDocument();
   });
 
@@ -23,7 +28,7 @@ describe('App', () => {
       }),
     } as Response);
     
-    render(<App />);
+    renderWithRouter(<App />);
     
     await waitFor(() => {
       expect(screen.getByText('Luke')).toBeInTheDocument();
@@ -33,7 +38,7 @@ describe('App', () => {
   it('displays error message on API failure', async () => {
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
     
-    render(<App />);
+    renderWithRouter(<App />);
     
     await waitFor(() => {
       expect(screen.getByText(/error/i)).toBeInTheDocument();
