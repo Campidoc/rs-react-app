@@ -1,0 +1,7 @@
+.results-list {
+  border: 1px solid #ccc;
+  padding: 20px;
+  min-height: 200px;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
