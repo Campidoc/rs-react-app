@@ -1,34 +1,75 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import App from './App';
+import { usePeople } from '../src/hooks/usePeople';
+import type { PeopleResponse } from '../src/api/swapi';
 
-const mockFetch = vi.fn();
+vi.mock('../src/hooks/usePeople', () => ({
+  usePeople: vi.fn(),
+}));
 
-beforeEach(() => {
-  global.fetch = mockFetch;
-  mockFetch.mockClear();
+vi.mock('../src/hooks/usePerson', () => ({
+  usePerson: vi.fn(),
+}));
+
+const createTestQueryClient = () => new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+    },
+  },
 });
 
-const renderWithRouter = (ui: React.ReactElement) => {
-  return render(<BrowserRouter>{ui}</BrowserRouter>);
+const renderWithProviders = (ui: React.ReactElement) => {
+  const testQueryClient = createTestQueryClient();
+  return render(
+    <BrowserRouter>
+      <QueryClientProvider client={testQueryClient}>
+        {ui}
+      </QueryClientProvider>
+    </BrowserRouter>
+  );
 };
 
 describe('App', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('renders search input', () => {
-    renderWithRouter(<App />);
+    const mockUsePeople = usePeople as unknown as ReturnType<typeof vi.fn>;
+    mockUsePeople.mockReturnValue({
+      data: null,
+      isLoading: false,
+      isError: false,
+      error: null,
+    });
+    
+    renderWithProviders(<App />);
     expect(screen.getByPlaceholderText(/search/i)).toBeInTheDocument();
   });
 
   it('displays characters after successful API call', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        results: [{ name: 'Luke', height: '172' }],
-      }),
-    } as Response);
+    const mockData: PeopleResponse = {
+      count: 1,
+      next: null,
+      previous: null,
+      results: [
+        { name: 'Luke', height: '172', mass: '', hair_color: '', skin_color: '', eye_color: '', birth_year: '', gender: '', url: 'https://swapi.py4e.com/api/people/1/' },
+      ],
+    };
     
-    renderWithRouter(<App />);
+    const mockUsePeople = usePeople as unknown as ReturnType<typeof vi.fn>;
+    mockUsePeople.mockReturnValue({
+      data: mockData,
+      isLoading: false,
+      isError: false,
+      error: null,
+    });
+    
+    renderWithProviders(<App />);
     
     await waitFor(() => {
       expect(screen.getByText('Luke')).toBeInTheDocument();
@@ -36,12 +77,18 @@ describe('App', () => {
   });
 
   it('displays error message on API failure', async () => {
-    mockFetch.mockRejectedValueOnce(new Error('Network error'));
+    const mockUsePeople = usePeople as unknown as ReturnType<typeof vi.fn>;
+    mockUsePeople.mockReturnValue({
+      data: null,
+      isLoading: false,
+      isError: true,
+      error: { message: 'Network error' },
+    });
     
-    renderWithRouter(<App />);
+    renderWithProviders(<App />);
     
     await waitFor(() => {
-      expect(screen.getByText(/error/i)).toBeInTheDocument();
+      expect(screen.getByText(/Network error/i)).toBeInTheDocument();
     });
   });
 });
