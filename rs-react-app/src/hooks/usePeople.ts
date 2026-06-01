@@ -8,3 +8,5 @@ export const usePeople = (searchTerm: string = '', page: number = 1) => {
     staleTime: 5 * 60 * 1000,
   });
 };
+
+usePeople.displayName = 'usePeople';

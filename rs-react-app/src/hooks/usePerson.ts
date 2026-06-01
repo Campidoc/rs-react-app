@@ -9,3 +9,5 @@ export const usePerson = (id: string | undefined) => {
     staleTime: 5 * 60 * 1000,
   });
 };
+
+usePerson.displayName = 'usePerson';
