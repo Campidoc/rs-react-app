@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchPerson } from '../api/swapi';
+import { fetchPerson, type Person } from '../api/swapi';
 
 export const usePerson = (id: string | undefined) => {
-  return useQuery({
+  return useQuery<Person>({
     queryKey: ['person', id],
     queryFn: () => fetchPerson(id!),
     enabled: !!id,
