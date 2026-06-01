@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams, Outlet } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { usePeople } from '../hooks/usePeople';
 import { type Person } from '../api/swapi';
 import SearchBar from '../components/SearchBar';
@@ -15,6 +16,7 @@ interface Item {
 const MainPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [shouldCrash, setShouldCrash] = useState(false);
+  const queryClient = useQueryClient();
 
   const currentPage = Number(searchParams.get('page')) || 1;
   const searchTerm = searchParams.get('search') || '';
@@ -24,6 +26,12 @@ const MainPage = () => {
     searchTerm,
     currentPage
   );
+
+  const handleRefresh = () => {
+    queryClient.invalidateQueries({
+      queryKey: ['people', { search: searchTerm, page: currentPage }],
+    });
+  };
 
   const allItems: Item[] =
     data?.results?.map((person: Person) => {
@@ -73,7 +81,25 @@ const MainPage = () => {
   return (
     <div className="app" style={{ display: 'flex', gap: '20px' }}>
       <div style={{ flex: 1, minWidth: 0, maxWidth: '800px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
         <SearchBar onSearch={handleSearch} initialValue={searchTerm} />
+        <button
+            onClick={handleRefresh}
+            disabled={isLoading}
+            style={{
+              padding: '8px 16px',
+              marginLeft: '10px',
+              cursor: 'pointer',
+              backgroundColor: '#4CAF50',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+            }}
+          >
+            🔄 Refresh
+          </button>
+        </div>
+        
         {isLoading && <p>Loading...</p>}
         {isError && (
           <div className="error-message">
