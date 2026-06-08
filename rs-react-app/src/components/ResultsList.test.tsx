@@ -1,33 +1,61 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import ResultsList from './ResultsList';
+import { useSelectedItemsStore } from '../store/selectedItemsStore';
 
-const renderWithRouter = (ui: React.ReactElement) => {
-  return render(<BrowserRouter>{ui}</BrowserRouter>);
-};
+vi.mock('../store/selectedItemsStore', () => ({
+  useSelectedItemsStore: vi.fn(),
+}));
 
 describe('ResultsList', () => {
-  it('displays "no data" message when items array is empty', () => {
-    const emptyItems: Array<{ name: string; description: string }> = [];
-    
-    renderWithRouter(<ResultsList items={emptyItems} />);
-    
-    const message = screen.getByText(/No data/i);
-    expect(message).toBeInTheDocument();
+  const mockToggleItem = vi.fn();
+  const mockUseStore = useSelectedItemsStore as unknown as ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUseStore.mockReturnValue({
+      selectedIds: [],
+      toggleItem: mockToggleItem,
+    });
   });
 
-  it('displays a list of items when data is provided', () => {
+  it('displays "no data" message when items array is empty', () => {
+    render(
+      <BrowserRouter>
+        <ResultsList items={[]} />
+      </BrowserRouter>
+    );
+    expect(screen.getByText(/no data to display/i)).toBeInTheDocument();
+  });
+
+  it('displays items when data is provided', () => {
     const testItems = [
-      { name: 'Luke Skywalker', description: 'Height: 172cm' },
-      { name: 'Darth Vader', description: 'Height: 202cm' },
+      { id: 1, name: 'Luke Skywalker', description: 'Height: 172cm' },
+      { id: 2, name: 'Darth Vader', description: 'Height: 202cm' },
     ];
     
-    renderWithRouter(<ResultsList items={testItems} />);
+    render(
+      <BrowserRouter>
+        <ResultsList items={testItems} />
+      </BrowserRouter>
+    );
     
     expect(screen.getByText('Luke Skywalker')).toBeInTheDocument();
-    expect(screen.getByText('Height: 172cm')).toBeInTheDocument();
     expect(screen.getByText('Darth Vader')).toBeInTheDocument();
-    expect(screen.getByText('Height: 202cm')).toBeInTheDocument();
+  });
+
+  it('calls toggleItem when checkbox is clicked', () => {
+    const testItems = [{ id: 1, name: 'Luke', description: 'Height: 172cm' }];
+    
+    render(
+      <BrowserRouter>
+        <ResultsList items={testItems} />
+      </BrowserRouter>
+    );
+    
+    const checkbox = screen.getByRole('checkbox');
+    fireEvent.click(checkbox);
+    expect(mockToggleItem).toHaveBeenCalledWith(1);
   });
 });

@@ -10,13 +10,13 @@ vi.mock('../store/selectedItemsStore', () => ({
 
 describe('Flyout', () => {
   const mockClearAll = vi.fn();
+  const mockUseStore = useSelectedItemsStore as unknown as ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('does not render when no items selected', () => {
-    const mockUseStore = useSelectedItemsStore as unknown as ReturnType<typeof vi.fn>;
     mockUseStore.mockReturnValue({
       selectedIds: [],
       clearAll: mockClearAll,
@@ -31,7 +31,6 @@ describe('Flyout', () => {
   });
 
   it('renders when items are selected', () => {
-    const mockUseStore = useSelectedItemsStore as unknown as ReturnType<typeof vi.fn>;
     mockUseStore.mockReturnValue({
       selectedIds: [1],
       clearAll: mockClearAll,
@@ -48,7 +47,6 @@ describe('Flyout', () => {
   });
 
   it('calls clearAll when Unselect all button is clicked', () => {
-    const mockUseStore = useSelectedItemsStore as unknown as ReturnType<typeof vi.fn>;
     mockUseStore.mockReturnValue({
       selectedIds: [1],
       clearAll: mockClearAll,
@@ -66,7 +64,6 @@ describe('Flyout', () => {
   });
 
   it('download button exists and is clickable', () => {
-    const mockUseStore = useSelectedItemsStore as unknown as ReturnType<typeof vi.fn>;
     mockUseStore.mockReturnValue({
       selectedIds: [1],
       clearAll: mockClearAll,
@@ -80,7 +77,8 @@ describe('Flyout', () => {
 
     const downloadButton = screen.getByText('Download CSV');
     expect(downloadButton).toBeInTheDocument();
-    
     expect(downloadButton).not.toBeDisabled();
+    
+    fireEvent.click(downloadButton);
   });
 });
