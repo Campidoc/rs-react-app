@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { formSchema, type FormData } from '../../schemas/formSchema';
 import { useSubmissionStore } from '../../store/submissionStore';
 import { useCountries } from '../../hooks/useCountries';
+import './FormStyles.css';
 
 interface UncontrolledFormProps {
   onSuccess: () => void;
