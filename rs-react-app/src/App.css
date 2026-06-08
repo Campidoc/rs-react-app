@@ -58,6 +58,12 @@
   border-bottom: 1px solid var(--border, #e5e4e7);
 }
 
+.button-group {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+}
+
 .open-form-button {
   background-color: #4f46e5;
   color: white;
@@ -70,4 +76,12 @@
 
 .open-form-button:hover {
   background-color: #4338ca;
+}
+
+.open-form-button.rhf {
+  background-color: #059669;
+}
+
+.open-form-button.rhf:hover {
+  background-color: #047857;
 }

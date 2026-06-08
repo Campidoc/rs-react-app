@@ -89,3 +89,8 @@ button[type="submit"] {
 button[type="submit"]:hover {
   background-color: #4338ca;
 }
+
+.password-strength {
+  font-size: 12px;
+  margin-top: 4px;
+}
