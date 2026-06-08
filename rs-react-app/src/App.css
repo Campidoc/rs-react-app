@@ -4,6 +4,15 @@
   padding: 20px;
 }
 
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border, #e5e4e7);
+}
+
 .results {
   border: 1px solid #ccc;
   padding: 20px;
@@ -18,4 +27,47 @@
   margin: 20px 0;
   border-radius: 8px;
   text-align: center;
+}
+
+.open-form-button {
+  background-color: #4f46e5;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.open-form-button:hover {
+  background-color: #4338ca;
+}
+
+.forms-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.forms-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border, #e5e4e7);
+}
+
+.open-form-button {
+  background-color: #4f46e5;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.open-form-button:hover {
+  background-color: #4338ca;
 }

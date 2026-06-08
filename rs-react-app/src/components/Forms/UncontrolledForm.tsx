@@ -11,7 +11,7 @@ interface UncontrolledFormProps {
 }
 
 export const UncontrolledForm = ({ onSuccess }: UncontrolledFormProps) => {
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, formState: { errors }, setValue  } = useForm<FormData>({
     resolver: zodResolver(formSchema),
   });
   
@@ -41,7 +41,9 @@ export const UncontrolledForm = ({ onSuccess }: UncontrolledFormProps) => {
     
     const reader = new FileReader();
     reader.onloadend = () => {
-      setImagePreview(reader.result as string);
+      const base64 = reader.result as string;
+      setImagePreview(base64);
+      setValue('image', base64);
     };
     reader.readAsDataURL(file);
   };

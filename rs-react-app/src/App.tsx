@@ -5,6 +5,7 @@ import MainPage from './pages/MainPage';
 import AboutPage from './pages/AboutPage';
 import NotFoundPage from './pages/NotFoundPage';
 import DetailsPage from './pages/DetailsPage';
+import FormsPage from './pages/FormsPage';
 import './App.css';
 
 function App () {
@@ -18,6 +19,7 @@ function App () {
         <nav style={{ display: 'flex', gap: '20px', marginBottom: '20px', alignItems: 'center', justifyContent: 'space-around' }}>
           <Link to="/">Home</Link>
           <Link to="/about">About</Link>
+          <Link to="/forms">Forms</Link>
 <button onClick={toggleTheme} className="theme-toggle">
   {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
 </button>
@@ -28,6 +30,7 @@ function App () {
           <Route path="details/:id" element={<DetailsPage />} />
         </Route>
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/forms" element={<FormsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </div>
