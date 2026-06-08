@@ -49,10 +49,10 @@ export const UncontrolledForm = ({ onSuccess }: UncontrolledFormProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="form">
+    <form onSubmit={handleSubmit(onSubmit)} className="form" data-testid="uncontrolled-form">
       <div className="form-field">
         <label htmlFor="name">Name *</label>
-        <input id="name" {...register('name')} />
+        <input id="name" data-testid="name-input" {...register('name')} />
         {errors.name && <span className="error">{errors.name.message}</span>}
       </div>
 
@@ -64,7 +64,7 @@ export const UncontrolledForm = ({ onSuccess }: UncontrolledFormProps) => {
 
       <div className="form-field">
         <label htmlFor="email">Email *</label>
-        <input id="email" type="email" {...register('email')} />
+        <input id="email" data-testid="email-input" type="email" {...register('email')} />
         {errors.email && <span className="error">{errors.email.message}</span>}
       </div>
 

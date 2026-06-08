@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { FormData } from '../schemas/formSchema';
 
-interface Submission extends FormData {
+export interface Submission extends FormData {
   id: string;
   submittedAt: number;
 }
